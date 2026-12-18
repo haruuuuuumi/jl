@@ -22,8 +22,8 @@ async function surface(page,url,scripts,{storage={},fetcher}={}){
 }
 function input(w,element,value){element.value=value;element.dispatchEvent(new w.Event('input',{bubbles:true}));}
 test('all public pages expose the same real destinations and a labeled mobile menu',async()=>{
- const expected=['/','/about','/updates','/moments','/about#projects','/cupids'];
- for(const page of ['index.html','about.html','updates.html','moments.html','cupids.html']){const dom=new JSDOM(await readFile(new URL(page,root),'utf8')),d=dom.window.document;assert.deepEqual([...d.querySelectorAll('#site-navigation > a')].map(a=>a.getAttribute('href')),expected);assert.equal(d.querySelector('.menu-toggle').textContent,'Menu');assert.equal(d.querySelectorAll('#site-navigation a[aria-current=page]').length,1);dom.window.close();}
+ const expected=['/','/about','/updates','/moments','/timeline','/about#projects','/cupids'];
+ for(const page of ['index.html','about.html','updates.html','moments.html','timeline.html','cupids.html']){const dom=new JSDOM(await readFile(new URL(page,root),'utf8')),d=dom.window.document;assert.deepEqual([...d.querySelectorAll('#site-navigation > a')].map(a=>a.getAttribute('href')),expected);assert.equal(d.querySelector('.menu-toggle').textContent,'Menu');assert.equal(d.querySelectorAll('#site-navigation a[aria-current=page]').length,1);dom.window.close();}
 });
 test('Home keeps bounded highlights and links to the dedicated archive',async()=>{
  const s=await surface('index.html','/',['hub-data.js','home.js']);try{assert.equal(s.$('#clip-grid'),null);assert.equal(s.all('#home-moments .home-moment').length,4);assert.equal(s.all('#hub-update-list .hub-update').length,2);assert.ok(s.all('#home-moments a').every(a=>a.getAttribute('href').startsWith('/moments?clip=')));assert.ok(s.$('#home-news-status').textContent.includes('Nov 21'));assert.equal(s.errors.length,0);}finally{s.dom.window.close();}
@@ -39,6 +39,19 @@ test('moment search writes scoped state without changing other page destinations
 });
 test('a direct moment link opens the selected viewer and can be copied and closed',async()=>{
  const s=await surface('moments.html','/moments?clip=clip-3',['app.js']);try{assert.equal(s.$('#viewer').open,true);assert.equal(s.$('#viewer-title').textContent,'Clip 3');s.$('#copy-moment-link').click();await pause(1);assert.equal(s.w.copiedText,origin+'/moments?clip=clip-3');s.$('.close-viewer').click();assert.equal(new URL(s.w.location.href).searchParams.has('clip'),false);assert.equal(s.$('#viewer-media').children.length,0);}finally{s.dom.window.close();}
+});
+test('linked moments open the clip and link back to its timeline entry',async()=>{
+ const timeline=await surface('timeline.html','/timeline#gangster-and-princess',['timeline-clips.js','timeline.js']);
+ try{
+  assert.equal(timeline.$('#gangster-and-princess a[href^="/moments?clip="]').getAttribute('href'),'/moments?clip=where-it-all-started');
+  assert.equal(timeline.$('#day-one a[href^="/moments?clip="]'),null);
+ }finally{timeline.dom.window.close();}
+ const moments=await surface('moments.html','/moments?clip=where-it-all-started',['timeline-clips.js','app.js']);
+ try{
+  assert.equal(moments.$('#viewer').open,true);
+  assert.equal(moments.$('#viewer-timeline').getAttribute('href'),'/timeline#gangster-and-princess');
+  assert.equal(moments.$('#viewer-timeline').hidden,false);
+ }finally{moments.dom.window.close();}
 });
 test('clip drafts survive reload and submission leaves a lasting receipt',async()=>{
  const s=await surface('moments.html','/moments',['app.js']);let storage;try{s.$('.add-trigger').click();input(s.w,s.$('#clip-url'),'https://x.com/test/status/1000000000000000001');input(s.w,s.$('#clip-title'),'Saved clip draft');storage=s.w.localStorage.getItem('jeolee:clip-draft:v2');assert.ok(storage);}finally{s.dom.window.close();}
