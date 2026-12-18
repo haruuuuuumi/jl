@@ -3,6 +3,10 @@ const $=(s,root=document)=>root.querySelector(s),$$=(s,root=document)=>[...root.
 const inCollection=(item,name)=>item.category===name||item.collections?.includes(name),collectionLabel=item=>category!=='all'&&inCollection(item,category)?category:item.category;
 const parsePost=value=>{try{const u=new URL(value.trim());if(!['https:','http:'].includes(u.protocol)||!['x.com','www.x.com','twitter.com','www.twitter.com','mobile.twitter.com'].includes(u.hostname.toLowerCase()))return null;const m=u.pathname.match(/^\/([A-Za-z0-9_]+|i\/web)\/status\/(\d{10,25})(?:\/video\/([1-4]))?\/?$/);return m?{id:m[2],mediaIndex:m[3]?Number(m[3]):null,url:'https://x.com'+u.pathname}:null;}catch{return null;}};
 const openingClip={"id":"where-it-all-started","title":"Where it all started","url":"https://x.com/4gehlee/status/2124429659014393945","kind":"clip","category":"Featured","creator":{"name":"4gehlee","handle":"4gehlee"}};
+const timelineByClip=new Map();
+for(const [anchor, clips] of window.JeoleeTimelineClips??[]){
+ for(const [id] of clips)timelineByClip.set(id,'/timeline#'+encodeURIComponent(anchor));
+}
 const findMoment=id=>id===openingClip.id?openingClip:items.find(item=>item.id===id);
 let items=[],categoryRecords=[],category='all',query='',libraryReady=false,libraryError='',shown=24,embedGeneration=0,toastTimer,widgetPromise=null,searchTimer,viewerReturn=null,addReturn=null,routeClosing=false,openedId='';
 const viewer=$('#viewer'),addDialog=$('#add-dialog'),draftKey='jeolee:clip-draft:v2',receiptKey='jeolee:clip-receipt:v2';
@@ -28,7 +32,7 @@ function render(){
  const visible=dated.slice(0,shown);
  $('#library-title').textContent=query?'Find your moment.':category==='all'?'Pick your kind of kilig.':category;
  $('#results-note').textContent='Showing '+visible.length+' of '+dated.length+' '+(dated.length===1?'moment':'moments')+(query?' for “'+query+'”':'');
- $('#clip-grid').innerHTML=visible.map(item=>{const label=item.kind==='photo'?'Photo':item.mediaIndex>1?'X post preview':item.duration?'Video':'X post';return '<article class="moment"><button class="moment-open" data-open="'+esc(item.id)+'" aria-label="'+esc((item.kind==='photo'?'Open photo: ':item.mediaIndex>1?'Open post preview: ':item.duration?'Play video: ':'Open X post: ')+item.title)+'"><span class="moment-art">'+S.picture(item.image,'')+'<span class="media-mark">'+label+'</span>'+(item.duration?'<span class="duration">'+esc(item.duration)+'</span>':'')+'<span class="round-play" aria-hidden="true">'+(item.kind==='photo'?photoIcon:videoIcon)+'</span></span><span class="moment-name">'+esc(item.title)+'</span></button><p class="moment-caption">'+(item.creator?'@'+esc(item.creator.handle)+' · ':'')+(item.mediaIndex?'Part '+item.mediaIndex+' · ':'')+esc(collectionLabel(item))+(item.postedAt?' · Posted '+S.date(item.postedAt):'')+'</p></article>';}).join('');
+ $('#clip-grid').innerHTML=visible.map(item=>{const label=item.kind==='photo'?'Photo':item.mediaIndex>1?'X post preview':item.duration?'Video':'X post';return '<article class="moment"><button class="moment-open" data-open="'+esc(item.id)+'" aria-label="'+esc((item.kind==='photo'?'Open photo: ':item.mediaIndex>1?'Open post preview: ':item.duration?'Play video: ':'Open X post: ')+item.title)+'"><span class="moment-art">'+S.picture(item.image,'')+'<span class="media-mark">'+label+'</span>'+(item.duration?'<span class="duration">'+esc(item.duration)+'</span>':'')+'<span class="round-play" aria-hidden="true">'+(item.kind==='photo'?photoIcon:videoIcon)+'</span></span><span class="moment-name">'+esc(item.title)+'</span></button><p class="moment-caption">'+(item.creator?'@'+esc(item.creator.handle)+' · ':'')+(item.mediaIndex?'Part '+item.mediaIndex+' · ':'')+esc(collectionLabel(item))+(item.postedAt?' · Posted '+S.date(item.postedAt):'')+(timelineByClip.has(item.id)?' · <a href="'+esc(timelineByClip.get(item.id))+'">Timeline</a>':'')+'</p></article>';}).join('');
  $('#library-more').hidden=visible.length>=dated.length;$('#empty-state').hidden=dated.length>0;$('#empty-action').hidden=false;$('#empty-title').textContent='That moment is still out there.';$('#empty-description').textContent='Try another title, creator, collection, or date range.';$('#empty-action').textContent='Show all moments';
  $$('[data-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.filter===category)));S.onImageError($('#clip-grid'));
 }
@@ -93,6 +97,10 @@ function openItem(id,changeURL=true){
  $('#viewer-title').textContent=item.title+(item.mediaIndex>1?' — post preview':'');$('#viewer-description').textContent=item.description||(item.mediaCount>1?'This post has '+item.mediaCount+' videos. X’s embedded player starts with part 1; the original link opens the selected part.':item.kind==='photo'?'A photo from the Jeolee collection.':'');
  $('#viewer-type').textContent=collectionLabel(item)+' · '+(item.kind==='photo'?'Photo':item.mediaIndex>1?'X post preview':'Video')+(item.duration?' · '+item.duration:'');
  $('#source-link').hidden=item.kind!=='clip';$('#source-link').href=item.url||'#';$('#source-link').textContent=item.mediaIndex?'Open video '+item.mediaIndex+' on X':'View original on X';
+ const timelineLink=$('#viewer-timeline'),timelineUrl=timelineByClip.get(id);
+ timelineLink.hidden=!timelineUrl;
+ if(timelineUrl)timelineLink.href=timelineUrl;
+ else timelineLink.removeAttribute('href');
  $('#moment-link').value=new URL('/moments?clip='+encodeURIComponent(id),location.origin).href;$('#moment-link').hidden=true;
  if(!viewer.open)viewer.showModal();syncDialogLock();
  if(item.kind==='clip')playVideo(item);else{embedGeneration++;stopVideo();$('#creator-header').hidden=true;const image=document.createElement('img');image.src=item.image;image.alt=item.title+' — Jeo and Gehlee';$('#viewer-media').replaceChildren(image);}

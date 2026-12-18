@@ -5,6 +5,19 @@
   const platform = document.querySelector('#timeline-platform');
   const reset = document.querySelector('#timeline-reset');
   const results = document.querySelector('#timeline-results');
+  for (const [anchor, clips] of window.JeoleeTimelineClips ?? []) {
+    const sources = document.getElementById(anchor)?.querySelector('.timeline-sources');
+    if (!sources) continue;
+    for (const [id, label] of [...clips].reverse()) {
+      const link = document.createElement('a');
+      link.href = '/moments?clip=' + encodeURIComponent(id);
+      link.textContent = 'Watch in Moments · ' + label;
+      const row = document.createElement('li');
+      row.append(link);
+      sources.prepend(row);
+    }
+  }
+
   const chapters = [...document.querySelectorAll('.timeline-chapter')].map(section => ({
     section,
     jump: document.querySelector(`.timeline-jumps a[href="#${section.id}"]`),
