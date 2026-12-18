@@ -1,0 +1,48 @@
+.timeline-page { --timeline-border: #443243; --timeline-panel: #171319; }
+.timeline-page [hidden] { display: none !important; }
+.timeline-hero { display: grid; grid-template-columns: 1.25fr minmax(220px, .75fr); align-items: stretch; background: #1e141c; border: 1px solid var(--timeline-border); border-radius: 26px; overflow: hidden; }
+.timeline-hero > div { padding: clamp(24px, 5vw, 72px); align-self: center; }
+.timeline-season { color: var(--pink); font-size: .9rem; margin: 0 0 16px; }
+.timeline-hero h1 { font: 700 clamp(2.8rem, 7vw, 6rem)/.98 Pathway, DM, sans-serif; letter-spacing: -.05em; margin: 0; }
+.timeline-hero h1 span { display: block; color: var(--pink); }
+.timeline-hero h1 + p { max-width: 43ch; margin: 24px 0; line-height: 1.6; }
+.timeline-hero img { height: 100%; min-height: 0; max-height: 470px; width: 100%; object-fit: cover; object-position: center 57%; }
+.timeline-jumps, .timeline-sources { display: flex; flex-wrap: wrap; gap: 8px; }
+.timeline-jumps { margin: 22px 0; }
+.timeline-jumps a, .timeline-sources a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 13px; border: 1px solid var(--timeline-border); border-radius: 999px; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.timeline-jumps a:hover, .timeline-sources a:hover { color: var(--pink); border-color: var(--pink); }
+.timeline-controls { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)) auto; gap: 12px; align-items: end; }
+.timeline-controls label { display: grid; min-width: 0; gap: 6px; font-weight: 650; }
+.timeline-controls input, .timeline-controls select { box-sizing: border-box; min-width: 0; width: 100%; min-height: 46px; margin: 0; padding: 10px 12px; border: 1px solid var(--timeline-border); border-radius: 10px; font: inherit; background: var(--timeline-panel); color: inherit; color-scheme: dark; }
+.timeline-note, #timeline-results, .timeline-chapter > header p { color: var(--muted, #c8b9c4); line-height: 1.5; }
+.timeline-note { margin: 16px 0; }
+.timeline-chapter { margin-block: clamp(42px, 7vw, 76px); scroll-margin-top: 20px; }
+.timeline-chapter > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; margin-bottom: 18px; }
+.timeline-chapter > header :is(h2, p) { margin: 0; }
+.timeline-list, .timeline-sources { padding: 0; margin: 0; list-style: none; }
+.timeline-list { margin-left: 8px; padding-left: 23px; border-left: 1px solid var(--timeline-border); display: grid; gap: 14px; }
+.timeline-event { position: relative; min-width: 0; scroll-margin-top: 20px; }
+.timeline-event::before { position: absolute; top: 25px; left: -28px; content: ''; width: 9px; height: 9px; background: var(--pink); border-radius: 50%; }
+.timeline-event article, .timeline-contribute { background: var(--timeline-panel); border: 1px solid var(--timeline-border); border-radius: 17px; padding: clamp(15px, 3vw, 27px); }
+.timeline-meta { display: flex; flex-wrap: wrap; gap: 5px 12px; color: var(--pink); font-size: .88rem; }
+.timeline-meta time { font-weight: 700; }
+.timeline-event h3 { margin: 7px 0; font-size: clamp(1.25rem, 3vw, 1.65rem); }
+.timeline-event p { max-width: 74ch; line-height: 1.55; margin: 8px 0 12px; }
+.timeline-sources a { font-size: .87rem; }
+.timeline-translation { margin: 8px 0 10px; }
+.timeline-translation summary { width: fit-content; cursor: pointer; color: var(--pink); min-height: 34px; }
+.timeline-translation p { padding-left: 12px; border-left: 2px solid var(--timeline-border); }
+.timeline-translation a { color: var(--pink); }
+.timeline-event:target article { border-color: var(--pink); }
+.timeline-page :focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+.timeline-contribute h2 { margin-top: 0; }
+@media (max-width: 720px) {
+  .timeline-hero { grid-template-columns: 1fr; }
+  .timeline-hero img { height: min(65vw, 290px); object-position: center 64%; }
+  .timeline-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .timeline-controls label:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 390px) {
+  .timeline-list { margin-left: 4px; padding-left: 14px; }
+  .timeline-event::before { left: -19px; }
+}

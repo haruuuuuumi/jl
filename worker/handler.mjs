@@ -8,6 +8,7 @@ export async function handleRequest(request, env, ctx, assets, baseline=[]) {
   const catalogResponse=await catalogApi(request,env,baseline);
   if(catalogResponse)return catalogResponse;
   const url = new URL(request.url);
+  if(url.pathname==='/timeline/')return new Response(null,{status:308,headers:{location:'/timeline','cache-control':'no-store'}});
   if(url.pathname==='/cupids/')return new Response(null,{status:308,headers:{location:'/cupids','cache-control':'no-store'}});
   if(url.pathname==='/admin/')return new Response(null,{status:308,headers:{location:'/admin','cache-control':'no-store'}});
   if(!['GET','HEAD'].includes(request.method)) return new Response('Method not allowed',{status:405,headers:{allow:'GET, HEAD'}});
@@ -25,7 +26,7 @@ export async function handleRequest(request, env, ctx, assets, baseline=[]) {
       return json(video);
     } catch {return json({error:'The video could not be checked right now. Please try again.'},502);}
   }
-  const path = url.pathname === '/' ? '/index.html' : ['/admin','/admin/'].includes(url.pathname)?'/admin.html':url.pathname==='/cupids'?'/cupids.html':url.pathname==='/because-of-jeolee'?'/because-of-jeolee.html':url.pathname;
+  const path = url.pathname === '/' ? '/index.html' : ['/admin','/admin/'].includes(url.pathname)?'/admin.html':url.pathname==='/cupids'?'/cupids.html':url.pathname==='/timeline'?'/timeline.html':url.pathname==='/because-of-jeolee'?'/because-of-jeolee.html':url.pathname;
   const asset = assets[path];
   if(!asset) return new Response('Not found',{status:404});
   const headers = {'content-type':asset.type,'cache-control':path.startsWith('/assets/')?'public, max-age=86400':'no-cache','x-content-type-options':'nosniff','etag':asset.etag,'referrer-policy':'same-origin'};
