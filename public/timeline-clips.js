@@ -50,7 +50,7 @@ window.JeoleeTimelineClips = new Map([
     ["submitted-5fb3c166-f1a9-4ed4-85ff-7fb88a28c71b","Ball proposal"],
   ]],
   ["ball-practice", [
-    ["submitted-2fdc4793-6f4a-4878-8c54-c573db024ad7","Ball practice in Eden"],
+    ["submitted-2fdc4793-6f4a-4878-8c54-c573db024ad7","Christmas ball practice"],
   ]],
   ["ball-first-look", [
     ["submitted-1a5d411e-416c-4673-bfb8-f1749521c538","First look at the Christmas ball"],
